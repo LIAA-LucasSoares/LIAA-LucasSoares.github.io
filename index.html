@@ -3,210 +3,235 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planejador alimentar TACO</title>
-<meta name="description" content="Projeto de Laboratório de Inteligência Artificial Aplicada (UNIPAMPA): um bot que monta as refeições do dia para metas de calorias e macronutrientes. Um LLM local escolhe os alimentos e um solver de otimização calcula as gramas.">
+<title>Macro Manager · planejador alimentar com LLM e otimização</title>
+<meta name="description" content="Macro Manager: bot que monta as refeições do dia para metas de calorias e macronutrientes. Um LLM local escolhe os alimentos e um solver de otimização calcula as gramas. Projeto de Laboratório de Inteligência Artificial Aplicada (UNIPAMPA).">
+<link rel="icon" href="img/mascote.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 
 <header class="topo">
-  <a class="marca" href="#">Planejador TACO</a>
+  <a class="marca" href="#"><img src="img/mascote.png" alt="">Macro Manager</a>
   <nav class="scroll">
+    <a href="#videos">Vídeos</a>
     <a href="#problema">Problema</a>
-    <a href="#proposta">Proposta</a>
+    <a href="#funciona">Como funciona</a>
     <a href="#uso">Uso</a>
     <a href="#resultados">Resultados</a>
     <a href="#evolucao">Evolução</a>
     <a href="#proximos">Próximos passos</a>
   </nav>
+  <div class="progresso" id="progresso"></div>
 </header>
 
-<section class="band hero">
+<!-- ABERTURA -->
+<section class="hero">
+  <div class="bolhas" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="hero-in">
     <div class="hero-txt">
-      <p class="sobre">Laboratório de Inteligência Artificial Aplicada · UNIPAMPA · 2026 · Lucas Soares</p>
-      <h1>O LLM escolhe o que comer. A matemática decide quanto.</h1>
-      <p class="lead">Um bot de conversa que monta as refeições do dia para as suas metas de calorias,
-        proteína, carboidrato e gordura, registra o que você comeu e recalcula o resto do dia, com cada meta
-        dentro de ±5%. O LLM roda no próprio computador, e nenhum número vem dele.</p>
-      <div class="numeros">
-        <div><b>97%</b><span>dos planos com as 4 metas em ±5% (LLM + solver)</span></div>
-        <div><b>3%</b><span>quando o mesmo LLM calcula as gramas sozinho</span></div>
+      <p class="sobre rv">Laboratório de Inteligência Artificial Aplicada · UNIPAMPA · 2026 · Lucas Soares</p>
+      <h1 class="rv" style="--d:.1s">O LLM escolhe <span class="sub1">o que</span> comer.<br>A matemática decide <span class="sub2">quanto</span>.</h1>
+      <p class="lead rv" style="--d:.2s">Um bot de conversa que monta as refeições do dia para as suas metas de calorias e
+        macros, registra o que você comeu e recalcula o resto, com cada meta em ±5%.</p>
+      <div class="botoes rv" style="--d:.3s">
+        <a class="bt cheio" href="#videos">▶ Ver o vídeo</a>
+        <a class="bt" href="#funciona">Como funciona</a>
       </div>
     </div>
 
-    <figure class="chat" aria-label="Exemplo de conversa com o bot no Discord">
-      <div class="chat-barra"><span class="bola"></span>planejador TACO</div>
-      <div class="msg eu"><i>Lucas</i>2312 kcal, 170 g de proteína, 255 g de carboidrato e 68 g de gordura, 4 refeições</div>
-      <div class="msg bot"><i>planejador TACO</i>
-        <b>Almoço</b>
-        <ul>
-          <li>Arroz, tipo 1, cozido <em>255 g</em></li>
-          <li>Feijão, carioca, cozido <em>76 g</em></li>
-          <li>Carne, bovina, patinho, grelhado <em>135 g</em></li>
-          <li>Alface e tomate <em>90 g</em></li>
-        </ul>
-        <span class="tot">Total do dia: 2308 kcal · P 170 g · C 255 g · G 68 g</span>
+    <div class="cena rv" style="--d:.2s">
+      <img class="mascote" src="img/mascote.png" alt="Mascote do Macro Manager">
+      <div class="celular" aria-label="Animação de uma conversa com o bot no Discord">
+        <div class="cel-topo"><img src="img/mascote.png" alt=""><div><b>Macro Manager</b><small>#demonstração</small></div></div>
+        <div class="cel-msgs" id="heroMsgs"></div>
+        <div class="metas" id="heroMetas">
+          <div><span>kcal</span><i><b></b><u></u></i></div>
+          <div><span>P</span><i><b></b><u></u></i></div>
+          <div><span>C</span><i><b></b><u></u></i></div>
+          <div><span>G</span><i><b></b><u></u></i></div>
+        </div>
       </div>
-      <div class="msg eu"><i>Lucas</i>troque o arroz do almoço por batata doce</div>
-      <div class="msg bot"><i>planejador TACO</i>Entendi: trocar <b>Arroz</b> por <b>Batata, doce, cozida</b> no almoço. Está certo? Responda <b>sim</b> ou <b>não</b>.</div>
-      <figcaption>Trecho de um teste real no Discord (plano resumido).</figcaption>
-    </figure>
+    </div>
+  </div>
+
+  <div class="faixa">
+    <div class="rv"><b data-conta="97" data-suf="%">97%</b><span>dos planos com as 4 metas em ±5%</span></div>
+    <div class="rv" style="--d:.1s"><b data-conta="94" data-suf="%">94%</b><span>dos replanejamentos depois que o dia sai do plano</span></div>
+    <div class="rv" style="--d:.2s"><b data-conta="490">490</b><span>alimentos na base (TACO + TBCA + IBGE)</span></div>
+    <div class="rv" style="--d:.3s"><b data-conta="11801" data-mil>11.801</b><span>medidas caseiras (“2 colheres”, “1 fatia”)</span></div>
   </div>
 </section>
 
+<!-- VÍDEOS -->
+<section class="band claro" id="videos">
+  <div class="in">
+    <p class="tag rv">Vídeos</p>
+    <h2 class="rv">O projeto em 2 minutos</h2>
+    <div class="videos">
+      <figure class="rv">
+        <video controls preload="none" poster="videos/resumo_capa.jpg" src="videos/macro_manager_resumo.mp4"></video>
+        <figcaption><b>Macro Manager</b> · Atividade 15: o problema, o bot em uso no Discord, como funciona e os resultados.</figcaption>
+      </figure>
+      <figure class="rv" style="--d:.15s">
+        <video controls preload="none" poster="videos/retrospectiva_capa.jpg" src="videos/macro_manager_retrospectiva.mp4"></video>
+        <figcaption><b>Retrospectiva</b> · Atividade 14: o semestre até a versão 1, com uma conversa real com o bot.</figcaption>
+      </figure>
+    </div>
+    <p class="mini rv">Feitos com apoio de IA: roteiro, animação e montagem com o Claude; cenários com FLUX.1 (ComfyUI, local);
+      vozes sintéticas Kokoro (local); mascote gerado no Canva; ícones Twemoji (CC-BY 4.0).</p>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
 <section class="band" id="problema">
   <div class="in duas">
+    <figure class="ilustra rv"><img src="img/problema.jpg" alt="Ilustração: pessoa preocupada na cozinha diante da balança e da calculadora"></figure>
     <div>
-      <h2>Fechar metas de macros à mão é trabalho de planilha</h2>
-      <p>Quem segue metas diárias de calorias e macronutrientes, próprias ou de um nutricionista, precisa
-        transformar números em comida: escolher alimentos, pesar, somar e refazer as contas quando o dia sai
-        do planejado. Pedir a um LLM parece a saída óbvia, mas modelos de linguagem erram contas: estudos
-        com planos gerados por LLM encontram erros de energia e proteína, e foi o que vimos aqui.</p>
-      <p>Com os valores da tabela no prompt, os modelos locais testados acertaram as 4 metas em só
-        <strong>3 a 15%</strong> dos casos. Em compensação, eles são bons no que um programa comum faz mal:
-        entender o que a pessoa escreveu e montar refeições que fazem sentido.</p>
+      <p class="tag rv">O problema</p>
+      <h2 class="rv">Fechar metas de macros à mão é trabalho de planilha</h2>
+      <ul class="dores">
+        <li class="rv"><img src="img/tw/1f9ee.svg" alt=""><div><b>Contas o dia todo</b>Escolher, pesar, somar… e refazer tudo quando o dia sai do plano.</div></li>
+        <li class="rv" style="--d:.1s"><img src="img/tw/1f4c9.svg" alt=""><div><b>LLM erra conta</b>Com a tabela no prompt, os modelos acertaram as 4 metas em só <strong>3 a 15%</strong> dos casos.</div></li>
+        <li class="rv" style="--d:.2s"><img src="img/tw/1f4a1.svg" alt=""><div><b>Mas entende pessoas</b>O LLM é bom no que um programa comum faz mal: entender a mensagem e montar refeições que fazem sentido.</div></li>
+      </ul>
     </div>
-    <ul class="cartoes">
-      <li><b>Metas</b>kcal, proteína, carboidrato e gordura, em gramas ou em % das calorias</li>
-      <li><b>Alimentos</b>os que você tem em casa, ou uma lista fixa de 36 alimentos comuns</li>
-      <li><b>Dados</b>TACO (Unicamp) com complementos da TBCA e do IBGE; medidas caseiras da POF (IBGE)</li>
-      <li><b>Saída</b>refeições com gramas, totais do dia e o desvio de cada meta</li>
-    </ul>
   </div>
 </section>
 
-<section class="band verde" id="proposta">
+<!-- COMO FUNCIONA -->
+<section class="band verde" id="funciona">
   <div class="in">
-    <h2>Cada parte faz o que sabe fazer</h2>
-    <p class="lead2">O LLM nunca escreve um valor nutricional. Ele interpreta mensagens e escolhe alimentos,
-      sempre em JSON validado por esquema; o código busca na tabela, converte medidas e confere tudo.</p>
+    <p class="tag rv">Como funciona</p>
+    <h2 class="rv">Cada parte faz o que sabe fazer</h2>
     <ol class="fluxo">
-      <li><span class="quem llm">LLM</span><b>Entende a mensagem</b>Classifica a intenção (planejar, registrar, ajustar, perguntar) e extrai alimentos, quantidades e metas como foram ditos.</li>
-      <li><span class="quem cod">código</span><b>Busca e converte</b>Acha os alimentos na TACO (pergunta quando é ambíguo) e converte “4 colheres de arroz” em gramas pela tabela da POF.</li>
-      <li><span class="quem llm">LLM</span><b>Escolhe o que comer</b>Distribui alimentos entre as refeições, entre os candidatos que servem a cada horário. Sem números.</li>
-      <li><span class="quem cod">solver</span><b>Calcula quanto</b>Programação por metas (SciPy/HiGHS): gramas que minimizam o desvio das 4 metas, com porções realistas.</li>
-      <li><span class="quem cod">código</span><b>Confere</b>Se alguma meta passa de ±5%, testa mudanças de um alimento e devolve a dica ao LLM; até 3 tentativas.</li>
+      <li class="rv"><span class="ic"><img src="img/tw/1f4ac.svg" alt=""></span><b>Mensagem</b><small>“troca o arroz por batata doce”</small></li>
+      <li class="rv llm" style="--d:.12s"><span class="ic"><img src="img/mascote.png" alt=""></span><b>LLM entende</b><small>intenção, alimentos e quantidades, em JSON validado</small><em>LLM</em></li>
+      <li class="rv" style="--d:.24s"><span class="ic"><img src="img/tw/1f4da.svg" alt=""></span><b>Tabelas</b><small>TACO, TBCA e IBGE; “2 fatias” vira gramas pela POF</small><em>código</em></li>
+      <li class="rv llm" style="--d:.36s"><span class="ic"><img src="img/tw/1f37d.svg" alt=""></span><b>LLM escolhe</b><small>o que comer em cada refeição, só pelos nomes</small><em>LLM</em></li>
+      <li class="rv" style="--d:.48s"><span class="ic"><img src="img/tw/2699.svg" alt=""></span><b>Solver calcula</b><small>as gramas que fecham as 4 metas, com porções realistas</small><em>código</em></li>
+      <li class="rv" style="--d:.6s"><span class="ic"><img src="img/tw/2705.svg" alt=""></span><b>Confere</b><small>fora de ±5%? testa mudanças e devolve a dica ao LLM</small><em>código</em></li>
     </ol>
+    <div class="regra rv"><img src="img/tw/1f512.svg" alt=""><p><b>Nenhum número vem do LLM.</b> Gramas, calorias e totais
+      saem do solver, das tabelas ou da sua própria mensagem.</p></div>
   </div>
 </section>
 
+<!-- USO -->
 <section class="band" id="uso">
-  <div class="in">
-    <h2>No dia a dia, é uma conversa</h2>
-    <div class="usos">
-      <div><h3>Planejar</h3><p class="fala">“2000 kcal, 150 g de proteína, 200 g de carboidrato e 65 g de gordura, 4 refeições”</p><p>Monta café, almoço, lanche e jantar. Pode citar os alimentos que tem em casa.</p></div>
-      <div><h3>Registrar</h3><p class="fala">“almocei 4 colheres de arroz e um bife”</p><p>Converte em gramas, mostra o que entendeu e, com o “sim”, recalcula as refeições que faltam.</p></div>
-      <div><h3>Ajustar</h3><p class="fala">“troca o arroz por batata doce”, “hoje não quero ovo”</p><p>Troca, põe ou tira alimentos; o solver refaz as gramas e as metas continuam fechando.</p></div>
-    </div>
-    <p class="nota">O bot roda no Discord, com o LLM local <b>qwen3:14b</b> (Ollama) numa RTX 3060. Só pessoas
-      autorizadas são atendidas; metas e registros ficam só no computador do bot e podem ser apagados com
-      “apagar meus dados”.</p>
-  </div>
-</section>
-
-<section class="band claro" id="resultados">
-  <div class="in">
-    <h2>Precisão quase total, principalmente quando o dia sai do plano</h2>
-    <p class="lead2">36 casos de teste (3 conjuntos de metas × 6 listas de alimentos, em planejamento e em
-      replanejamento depois de refeições desbalanceadas), 3 repetições por modelo. Sucesso = as 4 metas em ±5%.</p>
-    <div class="graficos">
-      <div>
-        <h3>Planos com as 4 metas em ±5%</h3>
-        <div class="legenda"><span class="l1">planejamento</span><span class="l2">replanejamento</span></div>
-        <div id="sucesso" class="barras"></div>
-      </div>
-      <div>
-        <h3>Plausibilidade dos cardápios (nota 1–5)</h3>
-        <p class="sub">Juiz: Claude Opus 5.5, 252 cardápios às cegas; 30 justificativas conferidas pelo autor (todas aceitas).</p>
-        <div id="nota" class="barras"></div>
-      </div>
-    </div>
-    <p class="conclusao">Para o uso real, ficou o <b>qwen3:14b com o solver</b>: 97% de acerto, cerca de 7 s
-      por plano e a melhor nota de plausibilidade entre os três modelos com solver, perto das regras fixas.
-      As regras fixas acertam todo plano do zero, mas só 61% dos replanejamentos; o LLM sozinho monta
-      cardápios plausíveis, mas quase nunca acerta as metas.</p>
-  </div>
-</section>
-
-<section class="band" id="evolucao">
-  <div class="in">
-    <h2>Oito etapas ao longo do semestre</h2>
-    <ol class="tempo" id="etapas"></ol>
-  </div>
-</section>
-
-<section class="band verde" id="proximos">
-  <div class="in duas">
+  <div class="in duas uso">
     <div>
-      <h2>Versão 1 pronta; o que vem depois</h2>
-      <p>A ferramenta já serve para uso pessoal. Os próximos passos atacam o que os testes mostraram.</p>
+      <p class="tag rv">Uso</p>
+      <h2 class="rv">No dia a dia, é uma conversa no Discord</h2>
+      <p class="rv">Mensagem direta ao bot ou <b>@Macro Manager</b> num canal, pelo celular ou pelo computador.
+        Antes de mudar qualquer coisa, ele mostra o que entendeu e espera o “sim”.</p>
+      <div class="abas rv" role="tablist">
+        <button role="tab" class="on" data-aba="planejar"><img src="img/tw/1f3af.svg" alt=""><span><b>Planejar</b>metas e nº de refeições</span></button>
+        <button role="tab" data-aba="registrar"><img src="img/tw/1f37d.svg" alt=""><span><b>Registrar</b>o que você comeu</span></button>
+        <button role="tab" data-aba="ajustar"><img src="img/tw/1f504.svg" alt=""><span><b>Ajustar</b>trocar, pôr ou tirar</span></button>
+      </div>
+      <p class="mini rv">LLM local <b>qwen3:14b</b> (Ollama) numa RTX 3060. Só pessoas autorizadas são atendidas; os dados
+        ficam no computador do bot e saem com “apagar meus dados”.</p>
     </div>
-    <ul class="lista">
-      <li>Cardápios mais típicos: menos carboidratos parecidos juntos, menos preparos por refeição, café e lanche mais comuns.</li>
-      <li>Melhor distribuição entre refeições depois de um registro muito leve ou muito pesado.</li>
-      <li>Os outros ajustes (porções, metas, número de refeições) e respostas em texto às perguntas sobre o plano.</li>
-      <li>Dar ao LLM as últimas mensagens da conversa, para entender respostas soltas.</li>
-      <li>Alimentos cadastrados pelo próprio usuário e porções em unidades (meio pão, um ovo).</li>
+    <div class="celular grande rv" style="--d:.15s">
+      <div class="cel-topo"><img src="img/mascote.png" alt=""><div><b>Macro Manager</b><small>mensagem direta</small></div></div>
+      <div class="cel-msgs" id="usoMsgs" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DADOS -->
+<section class="band claro" id="dados">
+  <div class="in">
+    <p class="tag rv">Dados</p>
+    <h2 class="rv">Sem lista sua, ele escolhe entre 36 alimentos comuns</h2>
+    <p class="rv">Com a lista do que você tem em casa, vale qualquer um dos 490 alimentos da base. Passe o mouse para ver o nome.</p>
+    <div class="grade" id="grade"></div>
+    <div class="fontes rv">
+      <span><b>TACO</b> 4ª ed. · Unicamp</span><span><b>TBCA</b> · USP/FoRC</span><span><b>IBGE</b> · composição e medidas caseiras (POF)</span>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTADOS -->
+<section class="band" id="resultados">
+  <div class="in">
+    <p class="tag rv">Resultados</p>
+    <h2 class="rv">Quase sempre fecha as metas, principalmente quando o dia sai do plano</h2>
+    <p class="rv">36 casos de teste (3 conjuntos de metas × 6 listas de alimentos, em planejamento e em replanejamento
+      depois de refeições desbalanceadas), 3 repetições por modelo. Sucesso = as 4 metas em ±5%.</p>
+    <div class="roscas">
+      <div class="duelo rv">
+        <h3>Planejamento + replanejamento</h3>
+        <div class="par-r">
+          <figure class="rosca" style="--v:97;--cor:var(--verde2)"><svg viewBox="0 0 120 120"><circle r="52" cx="60" cy="60"/><circle class="arco" r="52" cx="60" cy="60"/></svg><b data-conta="97" data-suf="%">97%</b><figcaption>LLM + solver</figcaption></figure>
+          <span class="vs">vs</span>
+          <figure class="rosca" style="--v:3;--cor:var(--tomate)"><svg viewBox="0 0 120 120"><circle r="52" cx="60" cy="60"/><circle class="arco" r="52" cx="60" cy="60"/></svg><b data-conta="3" data-suf="%">3%</b><figcaption>só o LLM</figcaption></figure>
+        </div>
+        <p class="mini">mesmo modelo (qwen3:14b); o LLM sozinho calcula as gramas</p>
+      </div>
+      <div class="duelo rv" style="--d:.15s">
+        <h3>Replanejamento</h3>
+        <div class="par-r">
+          <figure class="rosca" style="--v:94;--cor:var(--verde2)"><svg viewBox="0 0 120 120"><circle r="52" cx="60" cy="60"/><circle class="arco" r="52" cx="60" cy="60"/></svg><b data-conta="94" data-suf="%">94%</b><figcaption>LLM + solver</figcaption></figure>
+          <span class="vs">vs</span>
+          <figure class="rosca" style="--v:61;--cor:var(--laranja)"><svg viewBox="0 0 120 120"><circle r="52" cx="60" cy="60"/><circle class="arco" r="52" cx="60" cy="60"/></svg><b data-conta="61" data-suf="%">61%</b><figcaption>regras fixas</figcaption></figure>
+        </div>
+        <p class="mini">depois de refeições já feitas, escritas à mão e desbalanceadas</p>
+      </div>
+    </div>
+
+    <div class="tabela-box rv">
+      <table class="tabela">
+        <thead><tr><th>Sistema</th><th>Planejamento</th><th>Replanejamento</th><th>Plausibilidade <small>(1–5)</small></th></tr></thead>
+        <tbody id="tabela"></tbody>
+      </table>
+      <p class="mini">Plausibilidade: Claude Opus 5.5 como juiz, 252 cardápios às cegas; 30 justificativas conferidas pelo autor, todas aceitas.</p>
+    </div>
+    <p class="conclusao rv">Para o uso real ficou o <b>qwen3:14b com o solver</b>: 97% de acerto, ~7 s por plano e a melhor nota
+      entre os modelos com solver. Regras fixas acertam todo plano do zero, mas não se adaptam bem ao dia que saiu do plano.</p>
+  </div>
+</section>
+
+<!-- EVOLUÇÃO -->
+<section class="band claro" id="evolucao">
+  <div class="in">
+    <p class="tag rv">Evolução</p>
+    <h2 class="rv">Etapas e entregas ao longo do semestre</h2>
+    <div class="linha-tempo" id="linhaTempo">
+      <div class="trilho"><i id="trilho"></i></div>
+      <ol id="etapas"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- PRÓXIMOS -->
+<section class="band verde" id="proximos">
+  <div class="in">
+    <p class="tag rv">Próximos passos</p>
+    <h2 class="rv">Versão 1 pronta. Agora, mais controle para quem usa</h2>
+    <ul class="prox">
+      <li class="rv destaque"><img src="img/tw/1f504.svg" alt=""><b>Mais ajustes pelo chat</b><span>porções (“mais arroz no almoço”), metas, nº de refeições e mover alimentos</span></li>
+      <li class="rv destaque" style="--d:.1s"><img src="img/tw/1f4c5.svg" alt=""><b>Plano semanal</b><span>a semana inteira, além do plano de um dia</span></li>
+      <li class="rv" style="--d:.2s"><img src="img/tw/1f4ac.svg" alt=""><b>Perguntas sobre o plano</b><span>“por que tanto feijão?”, com os números preenchidos pelo código</span></li>
+      <li class="rv" style="--d:.3s"><img src="img/tw/1f9fe.svg" alt=""><b>Alimentos do usuário</b><span>cadastrar o que falta na base e porções em unidades (meio pão, um ovo)</span></li>
     </ul>
   </div>
 </section>
 
-<footer class="band rodape">
+<footer class="rodape">
   <div class="in">
-    <p><b>Planejador alimentar com LLM local e otimização sobre a TACO</b> · Lucas Soares · Laboratório de
-      Inteligência Artificial Aplicada, UNIPAMPA, 2026.</p>
-    <p>Dados: TACO 4ª ed. (NEPA-Unicamp) via <a href="https://github.com/raulfdm/taco-api">taco-api</a>; TBCA
-      (USP/FoRC); tabelas de composição e de medidas caseiras da POF 2008–2009 (IBGE). Modelos: qwen3:14b,
-      gemma4:12b e qwen3.5:9b via Ollama. Ferramenta de estudo, não substitui orientação de nutricionista.</p>
+    <p><img src="img/mascote.png" alt=""><b>Macro Manager</b> · planejador alimentar com LLM local e otimização · Lucas Soares ·
+      Laboratório de Inteligência Artificial Aplicada, UNIPAMPA, 2026.</p>
+    <p>Dados: TACO 4ª ed. (NEPA-Unicamp) via <a href="https://github.com/raulfdm/taco-api">taco-api</a>; TBCA (USP/FoRC);
+      composição e medidas caseiras da POF 2008–2009 (IBGE). Modelos: qwen3:14b, gemma4:12b e qwen3.5:9b via Ollama.
+      Ícones: <a href="https://github.com/jdecked/twemoji">Twemoji</a> (CC-BY 4.0). Ferramenta de estudo; não substitui
+      orientação de nutricionista.</p>
   </div>
 </footer>
 
-<script>
-{
-  const sucesso = [
-    ["LLM + solver · gemma4:12b", 100, 100],
-    ["LLM + solver · qwen3:14b", 100, 94],
-    ["LLM + solver · qwen3.5:9b", 98, 87],
-    ["Regras fixas + solver", 100, 61],
-    ["Só o LLM · gemma4:12b", 9, 20],
-    ["Só o LLM · qwen3:14b", 0, 6],
-    ["Só o LLM · qwen3.5:9b", 4, 2],
-  ];
-  const nota = [
-    ["Regras fixas + solver", 3.89],
-    ["LLM + solver · qwen3:14b", 3.75],
-    ["LLM + solver · qwen3.5:9b", 3.44],
-    ["LLM + solver · gemma4:12b", 3.39],
-    ["Só o LLM · qwen3:14b", 3.97],
-    ["Só o LLM · qwen3.5:9b", 3.83],
-    ["Só o LLM · gemma4:12b", 3.72],
-  ];
-  const etapas = [
-    ["Núcleo de planejamento", "Limpeza da TACO, papéis e porções dos alimentos, solver de programação por metas, LLM escolhendo os alimentos e os dois sistemas de comparação.", 5, "atividade5_desenvolvimento_inicial"],
-    ["Chat em linguagem natural", "Roteador em duas chamadas ao LLM; pedido do plano, registro do que foi comido com medidas caseiras da POF e replanejamento do resto do dia.", 6, "atividade6_etapa2_chat"],
-    ["Refinamento do planejador", "Porções típicas, frutas por porção, distribuição entre refeições e a dica testada pelo código quando o plano não fecha.", 7, "atividade7_etapa3_refinamento"],
-    ["Avaliação de precisão", "Casos de teste com refeições desbalanceadas escritas à mão; LLM + solver contra regras fixas e contra o LLM sozinho.", 8, "atividade8_etapa4_precisao"],
-    ["Avaliação de plausibilidade", "Notas do autor e LLM como juiz; a rubrica ganhou os critérios do autor e o juiz foi validado pela revisão das justificativas.", 9, "atividade9_etapa5_plausibilidade"],
-    ["Bot no Discord", "Uso real pelo celular e pelo computador; WhatsApp e Telegram ficaram de fora por custo e risco de bloqueio.", 10, "atividade10_etapa6_bot"],
-    ["Ajustes pelo chat", "Trocar, pôr e tirar alimentos com confirmação; o solver recalcula e o código completa se as metas saírem de ±5%.", 11, "atividade11_etapa7_ajustes"],
-    ["Versão 1", "Instalação, uso, limitações e próximos passos.", 12, "atividade12_etapa8_versao1"],
-  ];
-  const pct = v => String(v).replace(".", ",");
-  document.getElementById("sucesso").innerHTML = sucesso.map(([n, a, b]) => `
-    <div class="linha"><span class="nome">${n}</span>
-      <div class="par"><div class="b c1" style="width:${a}%"><em>${a}%</em></div>
-      <div class="b c2" style="width:${b}%"><em>${b}%</em></div></div></div>`).join("");
-  document.getElementById("nota").innerHTML = nota.map(([n, v]) => `
-    <div class="linha"><span class="nome">${n}</span>
-      <div class="par"><div class="b ${n.startsWith("Regras") ? "c3" : n.startsWith("Só") ? "c4" : "c1"}" style="width:${(v - 1) / 4 * 100}%"><em>${pct(v.toFixed(2))}</em></div></div></div>`).join("");
-  document.getElementById("etapas").innerHTML = etapas.map(([t, d, a, f], i) => `
-    <li><span class="n">${i + 1}</span><div><h3>${t}</h3><p>${d}</p>
-      <a href="entregas/${f}.pdf">Relatório · Atividade ${a}</a></div></li>`).join("");
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>
